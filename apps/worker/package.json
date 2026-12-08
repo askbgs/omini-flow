@@ -1,0 +1,23 @@
+{
+  "name": "@ominiflow/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ominiflow/ai": "workspace:*",
+    "@ominiflow/database": "workspace:*",
+    "@ominiflow/node-sdk": "workspace:*",
+    "@ominiflow/nodes": "workspace:*",
+    "@ominiflow/queue": "workspace:*",
+    "@ominiflow/shared": "workspace:*",
+    "@ominiflow/workflow-engine": "workspace:*",
+    "bullmq": "^5.30.0",
+    "tsx": "^4.19.0",
+    "@ominiflow/core": "workspace:*"
+  }
+}

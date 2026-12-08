@@ -1,0 +1,7 @@
+{ "name": "@ominiflow/core", "version": "0.1.0", "private": true, "type": "module",
+  "main": "src/index.ts", "types": "src/index.ts",
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@ominiflow/database": "workspace:*", "@ominiflow/queue": "workspace:*", "@ominiflow/shared": "workspace:*",
+    "@ominiflow/nodes": "workspace:*", "@ominiflow/node-sdk": "workspace:*", "@ominiflow/workflow-engine": "workspace:*",
+    "cron-parser": "^4.9.0" } }

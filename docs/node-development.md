@@ -1,0 +1,58 @@
+# Node development
+
+A node is a module that exports a `WorkflowNodeDefinition` (`packages/node-sdk`). The engine discovers nodes **only** through the registry, so adding an integration never touches engine code.
+
+```ts
+import { z } from "zod";
+import { defineNode, NodeOperationError } from "@ominiflow/node-sdk";
+
+export const slackPost = defineNode({
+  type: "slack.postMessage",          // unique id: lowercase segments
+  version: 1,                         // bump for breaking config changes; old versions keep working
+  name: "Slack: Post message",
+  description: "Post a message to a channel",
+  category: "api",
+  icon: "MessageSquare",              // any lucide-react icon name
+  color: "#4a154b",
+  inputs: [{ name: "main" }],
+  outputs: [{ name: "main" }],
+  credentialTypes: ["bearerToken"],
+  fields: [                           // drives the editor form, AI catalog and docs
+    { name: "credential", label: "Slack token", type: "credential", credentialTypes: ["bearerToken"], required: true },
+    { name: "channel", label: "Channel", type: "string", required: true },
+    { name: "text", label: "Message", type: "text", required: true, default: "{{ $json.text }}" },
+  ],
+  configSchema: z.object({ channel: z.string().min(1), text: z.string().min(1) }).passthrough(),
+  async execute(ctx) {
+    const { token } = await ctx.getCredential<{ token: string }>("credential");
+    const out = [];
+    for (let i = 0; i < ctx.items.length; i++) {
+      const res = await ctx.http("https://slack.com/api/chat.postMessage", {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify({ channel: ctx.param("channel", i), text: ctx.param("text", i) }),
+      });
+      const data = JSON.parse(res.bodyText);
+      if (!data.ok) throw new NodeOperationError(`Slack error: ${data.error}`);
+      out.push({ json: data, pairedItem: i });
+    }
+    return { outputs: [out] };
+  },
+});
+```
+
+Register it in `packages/nodes/src/index.ts` (`builtinNodes`). That's all — the editor library, config form, validation, AI generator and engine pick it up.
+
+## Rules
+
+- Use `ctx.param(name, itemIndex)` — it evaluates expressions against that item.
+- Use `ctx.http()` for network access: SSRF protection, timeouts and size limits are applied for you.
+- Never log or return secrets; `ctx.getCredential()` values are scrubbed from errors and history automatically.
+- Throw `NodeOperationError(message, details, retryable)` for user-facing failures.
+- Return `{ outputs: Item[][] }` — one array per output port. Optional: `wait`, `webhookResponse`.
+- Triggers set `trigger: "manual" | "webhook" | "schedule" | "form" | "polling" | "email"` and have no inputs. Polling triggers implement `poll(ctx)`.
+- Plan-gated nodes set `requiresFeature` (e.g. `"ai"`).
+
+## Built-in library (50 nodes)
+
+Triggers: Manual, Webhook, Schedule, Form Submission, Email Received (inbound webhook), Database Polling · Logic: IF, Switch, Merge, Filter, Loop Over Items, Split in Batches, Wait, Delay, Stop and Error, No Operation · Data: Set, Edit Fields, JSON Transform, Data Mapping, Remove Fields, Aggregate, Parse JSON, XML Parser, CSV Parser, Date & Time · API: HTTP Request, REST API, GraphQL Request, Webhook Response · Database: PostgreSQL, MySQL, Oracle, SQL Query, Select/Insert/Update/Delete Records · AI: OpenAI Chat, Claude Chat, Gemini Chat, AI Agent (HTTP tools), Summarization, Classification, Information Extraction, Structured Output, Embeddings, Image Generation.

@@ -1,0 +1,54 @@
+{
+  "name": "ominiflow-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OminiFlow AI \u2014 Design. Automate. Orchestrate.",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @ominiflow/web --filter @ominiflow/worker dev",
+    "dev:web": "pnpm --filter @ominiflow/web dev",
+    "dev:worker": "pnpm --filter @ominiflow/worker dev",
+    "build": "pnpm db:generate && pnpm --filter @ominiflow/web build",
+    "start:web": "pnpm --filter @ominiflow/web start",
+    "start:worker": "pnpm --filter @ominiflow/worker start",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm --filter @ominiflow/web lint",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "db:migrate:sql": "tsx scripts/migrate.ts",
+    "db:diff": "PRISMA_ENGINE=js prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --script",
+    "smoke": "tsx scripts/smoke.ts"
+  },
+  "devDependencies": {
+    "@ominiflow/ai": "workspace:*",
+    "@ominiflow/node-sdk": "workspace:*",
+    "@ominiflow/nodes": "workspace:*",
+    "@ominiflow/queue": "workspace:*",
+    "@ominiflow/shared": "workspace:*",
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.0",
+    "prisma": "6.19.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "zod": "^3.25.76",
+    "@ominiflow/core": "workspace:*",
+    "bullmq": "^5.30.0"
+  },
+  "dependencies": {
+    "@ominiflow/database": "workspace:*",
+    "@ominiflow/workflow-engine": "workspace:*",
+    "@prisma/adapter-pg": "6.19.3",
+    "@prisma/client": "6.19.3",
+    "pg": "^8.23.1"
+  }
+}
